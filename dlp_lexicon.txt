@@ -1,0 +1,133 @@
+# PRISM sensitivity lexicon, version 1
+# Used by feature C9 `sensitivity_term_rate` (matches per 1,000 tokens).
+#
+# Written 30 Nov 2026, before the CFReDS seed files were extracted or opened.
+# Commit this file to git before extracting seed_files.7z; the commit
+# timestamp is the evidence that the list was fixed first.
+#
+# What the sources are, and are not
+# The frameworks below are examples of established real-world practice for
+# classifying and marking information. They do not form one universal
+# standard, and the terms are used here only as textual indicators that a
+# document was treated as sensitive. Three kinds of term are distinguished:
+#   1. classification levels and sensitivity labels
+#   2. handling instructions and dissemination controls
+#   3. legal protection descriptors
+# Government markings are kept in their own category for the ablation
+# (see the note on that category).
+#
+# Design rules
+# 1. Only generic classification, labelling and handling vocabulary from the
+#    sources listed below.
+# 2. No term derived from the CFReDS or M57 case material. The answer key
+#    and file names have been read (project names, "pricing", "proposal",
+#    "design", "market analysis" and so on), so none of that vocabulary is
+#    used. The bare word "secret" is excluded on purpose: it is ambiguous
+#    in ordinary text and it appears in the scenario's file names.
+# 3. Single words that are common in ordinary prose are excluded and only
+#    used inside phrases ("internal" -> "internal use only").
+# 4. Markings that signal non-sensitive content (Public, General, Personal,
+#    FOR PUBLIC RELEASE) are excluded.
+# 5. Each category can be dropped on its own in the ablation study.
+#
+# Matching rules (implement exactly)
+# - Lowercase the text. Replace hyphens, underscores and slashes with spaces.
+#   Collapse repeated whitespace.
+# - Match whole words or whole phrases only (word boundaries on both ends).
+# - Longest match first, no overlaps: "highly confidential" counts once,
+#   not also as "confidential".
+# - Score = total matches / token count * 1000. Tokens are whitespace-split
+#   words after the normalisation above.
+#
+# Sources
+# - [ISO] ISO/IEC 27001:2022 Annex A 5.12 (Classification of information)
+#   and 5.13 (Labelling of information). The standard requires organisations
+#   to classify and label information; it does not prescribe the levels.
+#   Tiers such as Public / Internal / Confidential / Restricted are common
+#   organisation-defined schemes, cited only as examples of practice.
+# - [MSP] Microsoft Learn, "Default sensitivity labels and policies"
+#   (Microsoft Purview Information Protection): labels General, Confidential,
+#   Highly Confidential (plus Personal and Public, excluded here) and content
+#   markings such as "Classified as Confidential". Vendor defaults, not a
+#   universal standard.
+# - [GSCP] UK Cabinet Office, Government Security Classifications Policy
+#   (updated 30 June 2023) and PPN 07/23: tiers OFFICIAL, SECRET, TOP SECRET;
+#   -SENSITIVE is an additional marking on OFFICIAL, not a separate tier;
+#   handling instructions incl. RECIPIENTS ONLY, [ORGANISATION NAME] USE ONLY
+#   (e.g. HMG USE ONLY), EMBARGOED; descriptor LEGAL PROFESSIONAL PRIVILEGE.
+# - [CUI] US NARA CUI Registry (Limited Dissemination Controls) and
+#   32 CFR 2002.20 (Marking CUI): banner marking CUI or CONTROLLED, and
+#   limited dissemination controls NOFORN, FED ONLY, FEDCON, NOCON. Their use
+#   is governed by the CUI programme; here they are only text indicators.
+# - [WIPO] WIPO, "Frequently Asked Questions on Trade Secrets" and
+#   "How to Protect Trade Secrets?": trade secret protection and
+#   confidentiality / non-disclosure agreements.
+
+[classification_and_labels]  # [ISO] [MSP]
+confidential
+highly confidential
+strictly confidential
+company confidential
+business confidential
+classified as confidential
+classified as highly confidential
+internal use only
+for internal use only
+internal only
+proprietary
+proprietary information
+proprietary and confidential
+restricted distribution
+not for public release
+not for public disclosure
+
+[handling_instructions]  # [GSCP] [MSP]
+do not distribute
+do not forward
+do not copy
+not for distribution
+recipients only
+named recipients only
+hmg use only
+embargoed
+need to know
+authorised personnel only
+authorized personnel only
+limited distribution
+distribution limited
+
+[legal_descriptors]  # [WIPO] [GSCP]
+trade secret
+trade secrets
+confidentiality agreement
+non disclosure agreement
+non disclosure
+under nda
+legal professional privilege
+
+[government_markings]  # [GSCP] [CUI]
+# Kept separate because the CFReDS seed documents were built from US
+# government files (Govdocs1). If these markings occur in seed and
+# background documents at different rates, this category could act as a
+# "came from Govdocs1" detector rather than a sensitivity signal. Check its
+# effect in the ablation and report it.
+official sensitive
+top secret
+controlled unclassified information
+cui
+noforn
+fed only
+fedcon
+nocon
+for official use only
+fouo
+sensitive but unclassified
+law enforcement sensitive
+
+# Considered and excluded
+# secret, internal, restricted, private, sensitive, classified  (too common or ambiguous alone)
+# public, general, personal, for public release  (signal non-sensitive content)
+# attorney client privilege, privileged and confidential, legally privileged
+#   (jurisdiction-specific privilege wording without a source; the UK
+#   descriptor "legal professional privilege" is used instead)
+# any project name, product name, person name or topic word from the case material
