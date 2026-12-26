@@ -29,6 +29,35 @@ Answer key: `leakage-answers.pdf` (NIST, dated 23 July 2018).
 
 The acquisition hashes of the disk contents are listed in Section 4 of the answer key. Verify each image with FTK Imager (Verify Image) before analysis and record the result here.
 
-## M57-Patents
+## M57-Patents (Digital Corpora, 2009-m57-patents/drives-redacted)
 
-Not acquired yet. Planned: E01 versions of `charlie-2009-12-11` and `terry-2009-12-11-002`, after the CFReDS model is frozen.
+Downloaded 2026-12-14. Stored in C:\Dataset\M57. SHA-1 computed 2026-12-25 with PowerShell Get-FileHash.
+No SHA-1 values are published for these files, so these hashes are the integrity reference from download.
+
+| File | SHA-1 | Status |
+|---|---|---|
+| charlie-2009-12-11.E01 | EE1D5FEBB63DEF90C2900B6984D21A6A137F00CE | Recorded 2026-12-25 |
+| charlie-work-usb-2009-12-11.E01 | E49BF6048856570CC3D49B1485D6D87AAAB6AB0A | Recorded 2026-12-25 |
+| terry-2009-12-11-002.E01 | 4B9630D9BD343B1005381E5CDD3A3AA5D79F6595 | Recorded 2026-12-25 |
+| terry-work-usb-2009-12-11.E01 | 7709ECA151DAA2BAA1DB258DDB74432D540793AD | Recorded 2026-12-25 |
+
+## M57-Patents (Digital Corpora, 2009-m57-patents/drives-redacted)
+
+Downloaded 2026-12-14. Stored in C:\Dataset\M57.
+SHA-1 of each E01 file computed 2026-12-25 with PowerShell Get-FileHash. No published values exist, so these are the reference from download.
+Embedded hashes verified 2026-12-25 with FTK Imager (File, Verify Drive/Image). Computed MD5 matched the MD5 stored in each image at acquisition.
+
+| File | SHA-1 of E01 file | MD5 of disk contents | SHA-1 of disk contents | Embedded MD5 check |
+|---|---|---|---|---|
+| charlie-2009-12-11.E01 | EE1D5FEBB63DEF90C2900B6984D21A6A137F00CE | 0377b3d41bbbc295a1c9f00aa07ee174 | e05a5e29d0c2e0b90c50b484f724b1b54535aa0c | Match |
+| charlie-work-usb-2009-12-11.E01 | E49BF6048856570CC3D49B1485D6D87AAAB6AB0A | 9c0de6c8532d7a66ddcf01861dfb6535 | 9c447061522365407af77a0b42b57e8d8b4d78c1 | Match |
+| terry-2009-12-11-002.E01 | 4B9630D9BD343B1005381E5CDD3A3AA5D79F6595 | 0008836bc52d4a4e717b43b09b558e58 | 5f6b7934df76bf1c80a62983755243ce56e65217 | Match |
+| terry-work-usb-2009-12-11.E01 | 7709ECA151DAA2BAA1DB258DDB74432D540793AD | e07f26954b23db1a44dfd28ecd717da9 | 5ac072fe65d67a9cc03e8003bdd4d60945680dec | Match |
+
+## Derived images
+
+| File | Made from | Tool | MD5 | SHA-1 | Verify |
+|---|---|---|---|---|---|
+| Derived\rm3_raw (raw dd) | cfreds_2015_data_leakage_rm#3_type3.E01 | FTK Imager, 2026-12-26 | df914108fb3d86744eb688eba482fbdf | 7f3c2eb1f1e2db97be6e963625402a0e362a532c | Match, no bad blocks |
+
+Reason: Autopsy cannot parse the UDF file system on the CD-R, so a raw copy was made for carving with PhotoRec (as the answer key recommends, Q56).
