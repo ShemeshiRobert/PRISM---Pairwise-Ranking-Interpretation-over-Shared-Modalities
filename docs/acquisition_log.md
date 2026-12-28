@@ -7,9 +7,9 @@ Every downloaded evidence file is checked against the SHA-1 published on NIST's 
 | File | Expected SHA-1 (NIST) | Checked | Result |
 |---|---|---|---|
 | `cfreds_2015_data_leakage_pc.E01` | `72432916933F5A309A8C456B40C9601D1F8D2A4F` | 2026-11-30 | Match |
-| `cfreds_2015_data_leakage_pc.E02` | `0CAF4261ED8432A8B3BAA019B1B28FDF96F79130` | pending | Not downloaded yet |
-| `cfreds_2015_data_leakage_pc.E03` | `BE836C891736C4C0C2253C6803399BF0F2A599BA` | pending | Not downloaded yet |
-| `cfreds_2015_data_leakage_pc.E04` | `9159BFFD56097495F73FBBF967B75EB288B1E3DE` | pending | Not downloaded yet |
+| `cfreds_2015_data_leakage_pc.E02` | `0CAF4261ED8432A8B3BAA019B1B28FDF96F79130` | 2026-12-27 | Match |
+| `cfreds_2015_data_leakage_pc.E03` | `BE836C891736C4C0C2253C6803399BF0F2A599BA` | 2026-12-27 | Match |
+| `cfreds_2015_data_leakage_pc.E04` | `9159BFFD56097495F73FBBF967B75EB288B1E3DE` | 2026-12-27 | Match |
 | `cfreds_2015_data_leakage_rm#1.E01` | `FFD0F3CBA3DFE3291F786B845A06A8AA56C1CD8C` | 2026-11-30 | Match |
 | `cfreds_2015_data_leakage_rm#2.E01` | `2228554CD6FDD3C85BB80E0A0CD7F21A2364DC99` | 2026-11-30 | Match |
 | `cfreds_2015_data_leakage_rm#3_type3.E01` | `75C106FDB2FD2F8068190E951589FF1F9860257E` | 2026-11-30 | Match |
@@ -58,6 +58,6 @@ Embedded hashes verified 2026-12-25 with FTK Imager (File, Verify Drive/Image). 
 
 | File | Made from | Tool | MD5 | SHA-1 | Verify |
 |---|---|---|---|---|---|
-| Derived\rm3_raw (raw dd) | cfreds_2015_data_leakage_rm#3_type3.E01 | FTK Imager, 2026-12-26 | df914108fb3d86744eb688eba482fbdf | 7f3c2eb1f1e2db97be6e963625402a0e362a532c | Match, no bad blocks |
+| Derived\rm3_raw.dd2.001 (raw dd) | cfreds_2015_data_leakage_rm#3_type3.E01 | FTK Imager, 2026-12-26 | df914108fb3d86744eb688eba482fbdf | 7f3c2eb1f1e2db97be6e963625402a0e362a532c | Match, no bad blocks |
 
 Reason: Autopsy cannot parse the UDF file system on the CD-R, so a raw copy was made for carving with PhotoRec (as the answer key recommends, Q56).

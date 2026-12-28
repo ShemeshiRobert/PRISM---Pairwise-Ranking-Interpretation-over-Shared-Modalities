@@ -1,6 +1,6 @@
-﻿# PRISM Label Protocol, version 1
+﻿# PRISM Label Protocol, version 1.2
 
-Status: written 1 Dec 2026, before any exhibit was labelled. The rules below are applied by `src/labels/make_labels.py`. Any change after labelling starts goes in the change log with a reason.
+Status: written 1 Dec 2026, before any exhibit was labelled. The rules below are applied by `src/labels/make_labels.py`. Any change after labelling starts goes in the change log with a reason. Sections 1 to 8 are kept as first written. Where the change log differs from them, the change log applies.
 
 ## 1. What gets a label
 
@@ -81,3 +81,11 @@ The M57 keys describe themselves as basic rather than comprehensive coverage, so
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1 | 2026-12-01 | Initial protocol | Written before labelling |
+| 1.1 | 2026-12-27 | R1 and R3 match on MD5 (`data/labels/seed_md5.csv`) instead of SHA-1 | The Autopsy file report gives MD5 only. The SHA-1 values still tie the seed files to NIST |
+| 1.1 | 2026-12-27 | R4 is applied by rule in `scripts/make_labels_cfreds.py` and not from `grade1_manual.csv`. It covers emails with the conspirator (Q21), the key's search words from 23 March 2015 (Q16, Q52), pages opened from those searches (Q15), downloads and visits of Eraser, CCleaner, iCloud and Google Drive (Q52, Q29) and the resignation letter (Q36, Q37, borderline) | The tool and cloud activity is documented in the key but was not named in version 1 |
+| 1.1 | 2026-12-27 | Images are out of scope, which removes the thumbnail-cache category from R4. Exhibits are now files, emails, web searches, web visits and web downloads | Decided with the supervisor. CFReDS holds 9,558 image files and the key ties only about a dozen to the incident |
+| 1.1 | 2026-12-27 | `group_id` also joins duplicate records of one search, one email thread, one tool site and the resignation letter files. Labels are written to `data/labels/cfreds_labels.csv` | Related records must share a fold |
+| 1.1 | 2026-12-27 | The validation sample is up to 100 items, graded by two annotators | Matches the current evaluation plan |
+| 1.2 | 2026-12-27 | The tool part of R4 matches the host and path of an address and ignores its parameters. 8 rows move from grade 1 to grade 0, giving 75 grade 1 and 2,957 grade 0 | Advertising requests (7 doubleclick, 1 adsafeprotected) name the page they are shown on in their parameters. They matched "eraser" without being a visit to the tool |
+
+All changes above were made before the labels were frozen and before any model was trained on them.

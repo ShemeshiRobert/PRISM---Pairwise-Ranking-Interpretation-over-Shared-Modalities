@@ -1,0 +1,218 @@
+"""Unit tests for the CFReDS manifest builder. Fixtures are synthetic rows."""
+
+import pandas as pd
+import pytest
+from build_manifest_cfreds import (
+    combine,
+    download_exhibits,
+    email_exhibits,
+    file_exhibits,
+    history_exhibits,
+    search_terms,
+    to_utc,
+)
+
+PC = "/img_cfreds_2015_data_leakage_pc.E01/vol_vol3"
+RM2 = "/img_cfreds_2015_data_leakage_rm#2.E01/vol_vol2"
+DOCS = f"{PC}/Users/informant/Documents"
+NO_TIME = "0000-00-00 00:00:00"
+
+
+def report_row(path: str, **overrides: str) -> dict[str, str]:
+    name = path.rsplit("/", 1)[1]
+    ext = f".{name.rsplit('.', 1)[1]}" if "." in name else ""
+    row = {
+        "Name": name,
+        "File Extension": ext,
+        "File Type": "r",
+        "Is Deleted": "",
+        "Last Accessed": NO_TIME,
+        "File Created": NO_TIME,
+        "Last Modified": "2015-03-24 00:30:00 IST",
+        "Size": "10",
+        "Hash Value": "a" * 32,
+        "Full Path": path,
+    }
+    return row | overrides
+
+
+def kept_names(*paths: str) -> list[str]:
+    return file_exhibits(pd.DataFrame([report_row(p) for p in paths]))["name"].tolist()
+
+
+def history(
+    url: str, program: str, time: str = "2015-03-24 08:37:58 EDT"
+) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "URL": [url],
+            "Date Accessed": [time],
+            "Program Name": [program],
+            "Title": ["t"],
+            "Referrer URL": [url],
+            "Domain": ["d"],
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "utc"),
+    [
+        ("2015-03-23 14:02:09 EDT", "2015-03-23 18:02:09"),
+        ("2015-01-23 14:02:09 EST", "2015-01-23 19:02:09"),
+        ("2015-03-24 00:00:00 IST", "2015-03-23 18:30:00"),
+    ],
+)
+def test_times_are_converted_to_utc(raw: str, utc: str) -> None:
+    assert to_utc(pd.Series([raw]))[0] == pd.Timestamp(utc, tz="UTC")
+
+
+def test_unusable_times_become_nat() -> None:
+    raw = pd.Series([NO_TIME, None, "1980-01-01 00:00:00 IST", "2015-03-23 14:02:09"])
+    assert to_utc(raw).isna().all()
+
+
+def test_report_times_are_read_as_ist() -> None:
+    out = file_exhibits(pd.DataFrame([report_row(f"{DOCS}/a.docx")]))
+    assert out["event_utc"].iloc[0] == pd.Timestamp("2015-03-23 19:00:00", tz="UTC")
+
+
+@pytest.mark.parametrize(
+    "program", ["Internet Explorer Analyzer", "Microsoft Edge Analyzer"]
+)
+def test_ie_and_edge_times_match_answer_key(program: str) -> None:
+    row = history_exhibits(history("http://a.com/", program)).iloc[0]
+    local = row["event_utc"].tz_convert("America/New_York")
+    assert local.strftime("%H:%M:%S") == "14:07:58"
+    assert row["time_corrected"]
+
+
+def test_chrome_times_are_not_shifted() -> None:
+    row = history_exhibits(history("http://a.com/", "Google Chrome")).iloc[0]
+    assert row["event_utc"] == pd.Timestamp("2015-03-24 12:37:58", tz="UTC")
+    assert not row["time_corrected"]
+
+
+@pytest.mark.parametrize(
+    ("url", "words"),
+    [
+        (
+            "https://www.google.com/search?q=information+leakage+cases#q=intellectual+property+theft",
+            "intellectual property theft",
+        ),
+        (
+            "https://www.google.com/#q=security+checkpoint+cd-r",
+            "security checkpoint cd-r",
+        ),
+        ("https://www.bing.com/search?q=file%20sharing&form=X", "file sharing"),
+        ("https://www.google.com/search?q=c%2B%2B", "c++"),
+        ("https://www.google.com/url?sa=t&q=&url=http://a.com", None),
+        ("http://example.com/search?q=eraser", None),
+        (float("nan"), None),
+    ],
+)
+def test_search_words(url: str | float, words: str | None) -> None:
+    assert search_terms(url) == words
+
+
+def test_history_splits_searches_from_visits() -> None:
+    search = history_exhibits(
+        history("https://www.bing.com/search?q=x", "Google Chrome")
+    )
+    visit = history_exhibits(history("https://www.bing.com/", "Google Chrome"))
+    assert search["exhibit_type"].tolist() == ["web_search"]
+    assert visit["exhibit_type"].tolist() == ["web_visit"]
+
+
+def test_embedded_parts_of_office_files_are_dropped() -> None:
+    outer = f"{DOCS}/a.docx"
+    assert kept_names(outer, f"{outer}/image1.png", f"{outer}/word/b.xml") == ["a.docx"]
+
+
+def test_deny_list_applies_to_pc_only() -> None:
+    kept = file_exhibits(
+        pd.DataFrame([report_row(f"{d}/my_favorite_cars.db") for d in (DOCS, RM2)])
+    )
+    assert kept["source"].tolist() == ["rm2"]
+
+
+def test_pc_scope() -> None:
+    informant = f"{PC}/Users/informant"
+    assert kept_names(
+        f"{informant}/Desktop/desktop.txt",
+        f"{informant}/AppData/Roaming/cache.txt",
+        f"{informant}/AppData/Local/Microsoft/Windows/Burn/Burn/burn.txt",
+        f"{PC}/$Recycle.Bin/S-1/recycled.txt",
+        f"{PC}/$CarvedFiles/1/carved.txt",
+        f"{PC}/Users/admin11/other_user.txt",
+        f"{PC}/Windows/system.txt",
+    ) == ["desktop.txt", "burn.txt", "recycled.txt", "carved.txt"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Unalloc_1_0_512",
+        "VOL (Volume Label Entry)",
+        "a.docx-slack",
+        "a.docx:Zone.Identifier",
+        "$MFT",
+    ],
+)
+def test_non_files_are_dropped_everywhere(name: str) -> None:
+    assert kept_names(f"{RM2}/keep.docx", f"{RM2}/{name}") == ["keep.docx"]
+
+
+def test_directories_are_dropped() -> None:
+    rows = [
+        report_row(f"{RM2}/a.docx"),
+        report_row(f"{RM2}/design", **{"File Type": "d"}),
+    ]
+    assert file_exhibits(pd.DataFrame(rows))["name"].tolist() == ["a.docx"]
+
+
+def test_image_extensions_need_a_type_check() -> None:
+    out = file_exhibits(
+        pd.DataFrame([report_row(f"{RM2}/{n}") for n in ("landscape.PNG", "a.docx")])
+    )
+    assert out["needs_type_check"].tolist() == [True, False]
+
+
+def test_email_without_body_is_kept_and_flagged() -> None:
+    emails = pd.DataFrame(
+        {
+            "Subject": ["Done"],
+            "Path": ["\\Root\\IPM_SUBTREE\\Sent Items"],
+            "E-Mail From": ["iaman"],
+            "E-Mail To": ["spy"],
+            "Thread ID": ["1"],
+            "Message (Plaintext)": [None],
+            "Date Received": ["2015-03-24 17:05:00 EDT"],
+            "Message ID": ["m1"],
+        }
+    )
+    row = email_exhibits(emails).iloc[0]
+    assert row["body_missing"]
+    assert row["email_folder"] == "Sent Items"
+
+
+def test_downloads_without_url_are_dropped() -> None:
+    downloads = pd.DataFrame(
+        {
+            "URL": ["http://a.com/setup.exe", None],
+            "Path": ["C:\\Users\\informant\\setup.exe", "C:\\b.exe"],
+            "Domain": ["a.com", None],
+            "Program Name": ["Google Chrome"] * 2,
+            "Date Accessed": ["2015-03-25 10:00:00 EDT"] * 2,
+        }
+    )
+    assert download_exhibits(downloads)["name"].tolist() == ["setup.exe"]
+
+
+def test_ids_are_stable_and_unique() -> None:
+    report = pd.DataFrame([report_row(f"{RM2}/{n}") for n in ("a.docx", "b.docx")])
+    first, second = file_exhibits(report), file_exhibits(report)
+    assert first["exhibit_id"].tolist() == second["exhibit_id"].tolist()
+    assert first["exhibit_id"].str.fullmatch(r"cf_[0-9a-f]{12}").all()
+    with pytest.raises(ValueError, match="duplicate exhibit ids"):
+        combine(first, second)
