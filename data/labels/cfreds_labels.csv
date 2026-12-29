@@ -1444,7 +1444,7 @@ cf_9152c4ed23cb,2,(secret_project)_price_analysis_#1.xlsx,R1,seed:(secret_projec
 cf_8a047af65aa2,2,(secret_project)_market_analysis.xlsx,R1,seed:(secret_project)_market_analysis.xlsx,confirmed,
 cf_f13d75ce9b64,2,(secret_project)_market_shares.xls,R1,seed:(secret_project)_market_shares.xls,confirmed,
 cf_0f06758cac8b,0,cf_0f06758cac8b,R5,,presumed,
-cf_56044f98c77e,0,cf_56044f98c77e,R5,,presumed,
+cf_56044f98c77e,2,[secret_project]_progress_#3.doc,R2,seed:[secret_project]_progress_#3.doc,confirmed,carved copy on RM2 with ssdeep 100 against the seed and text checked by hand on 2026-12-29
 cf_7a8f9e8356c9,2,[secret_project]_progress_#1.docx,R1,seed:[secret_project]_progress_#1.docx,confirmed,
 cf_220187656c4b,0,cf_220187656c4b,R5,,presumed,
 cf_3287ed428f48,2,[secret_project]_progress_#2.docx,R1,seed:[secret_project]_progress_#2.docx,confirmed,
@@ -1502,7 +1502,7 @@ cf_a02f7e7f9434,2,(secret_project)_price_analysis_#2.xls,R1,seed:(secret_project
 cf_e575737d18e8,2,(secret_project)_price_analysis_#1.xlsx,R1,seed:(secret_project)_price_analysis_#1.xlsx,confirmed,
 cf_53e3c9b0da63,2,(secret_project)_market_analysis.xlsx,R1,seed:(secret_project)_market_analysis.xlsx,confirmed,
 cf_fd3bd7ecf513,2,(secret_project)_market_shares.xls,R1,seed:(secret_project)_market_shares.xls,confirmed,
-cf_a04718063d49,0,cf_a04718063d49,R5,,presumed,
+cf_a04718063d49,2,[secret_project]_progress_#3.doc,R2,seed:[secret_project]_progress_#3.doc,confirmed,carved copy on RM3 with ssdeep 100 against the seed and text checked by hand on 2026-12-29
 cf_c5b2a85cb88f,2,[secret_project]_progress_#1.docx,R1,seed:[secret_project]_progress_#1.docx,confirmed,
 cf_5af72656af5f,2,[secret_project]_progress_#2.docx,R1,seed:[secret_project]_progress_#2.docx,confirmed,
 cf_95c91cbaacc6,0,cf_95c91cbaacc6,R5,,presumed,

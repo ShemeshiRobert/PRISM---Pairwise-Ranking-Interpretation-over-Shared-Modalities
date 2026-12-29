@@ -61,3 +61,9 @@ Embedded hashes verified 2026-12-25 with FTK Imager (File, Verify Drive/Image). 
 | Derived\rm3_raw.dd2.001 (raw dd) | cfreds_2015_data_leakage_rm#3_type3.E01 | FTK Imager, 2026-12-26 | df914108fb3d86744eb688eba482fbdf | 7f3c2eb1f1e2db97be6e963625402a0e362a532c | Match, no bad blocks |
 
 Reason: Autopsy cannot parse the UDF file system on the CD-R, so a raw copy was made for carving with PhotoRec (as the answer key recommends, Q56).
+
+## Label freeze
+
+| Dataset | File | SHA-1 | Date | Contents |
+|---|---|---|---|---|
+| CFReDS | data/labels/cfreds_labels.csv | 3A37D4CBAE5AAE5F7687406281A37A35DB84D51A | 2026-12-29 | 68 grade 2, 75 grade 1, 2,955 grade 0. Folds: 5 x 5 stratified group k-fold, seeds 42 to 46 |
