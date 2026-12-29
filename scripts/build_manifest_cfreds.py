@@ -1,8 +1,8 @@
-"""Build the CFReDS exhibit manifest from Autopsy exports.
+"""Build the CFReDS exhibit manifest from the Autopsy exports and the OST emails.
 
 One row per exhibit. Exhibit types: file, email, web_visit, web_search, web_download.
 Inputs (data/extracted/cfreds/): file-report.txt, emails.csv, web_history.csv,
-web_downloads.csv
+web_downloads.csv, and emails_full.csv from extract_emails.py
 Output: data/processed/cfreds/manifest.csv
 
 The export problems corrected here are described in docs/data_preparation.md.
@@ -154,22 +154,36 @@ def file_exhibits(report: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def email_exhibits(emails: pd.DataFrame) -> pd.DataFrame:
-    """Turn the Autopsy email export into email exhibits."""
+def email_exhibits(emails: pd.DataFrame, autopsy: pd.DataFrame) -> pd.DataFrame:
+    """Turn the OST email extraction into email exhibits.
+
+    Addresses, paths and thread ids come from the Autopsy export, because the extraction
+    gives display names only and leaves recipients empty for live messages.
+    Raises ValueError if the extraction lacks a message that Autopsy found.
+    """
+    if missing := set(autopsy["Message ID"]) - set(emails["message_id"]):
+        raise ValueError(f"emails missing from the OST extraction: {sorted(missing)}")
+    merged = emails.merge(
+        autopsy, how="left", left_on="message_id", right_on="Message ID", validate="1:1"
+    )
     return pd.DataFrame(
         {
             "exhibit_type": "email",
             "source": "pc",
-            "name": emails["Subject"],
-            "full_path": emails["Path"],
-            "email_from": emails["E-Mail From"],
-            "email_to": emails["E-Mail To"],
-            "email_folder": emails["Path"].str.extract(r"IPM_SUBTREE\\(.+)$")[0],
-            "thread_id": emails["Thread ID"],
-            "text": emails["Message (Plaintext)"],
-            "body_missing": emails["Message (Plaintext)"].isna(),
-            "event_utc": to_utc(emails["Date Received"]),
-            "exhibit_id": [exhibit_id("email", m) for m in emails["Message ID"]],
+            "name": merged["subject"],
+            "full_path": merged["Path"],
+            "email_from": merged["E-Mail From"].fillna(merged["sender"]),
+            "email_to": merged["E-Mail To"].fillna(merged["recipients"]),
+            "email_folder": merged["folder"],
+            "thread_id": merged["Thread ID"],
+            "text": merged["body_text"],
+            "body_missing": merged["body_text"].isna(),
+            "recovered": merged["recovered"].eq("True"),
+            # Only some rows have fractions, and one column must have one time format.
+            "event_utc": pd.to_datetime(
+                merged["sent_utc"], utc=True, format="ISO8601"
+            ).dt.floor("s"),
+            "exhibit_id": [exhibit_id("email", m) for m in merged["message_id"]],
         }
     )
 
@@ -250,7 +264,10 @@ def main() -> None:
     )
     manifest = combine(
         file_exhibits(report),
-        email_exhibits(pd.read_csv(src / "emails.csv", dtype=str)),
+        email_exhibits(
+            pd.read_csv(src / "emails_full.csv", dtype=str),
+            pd.read_csv(src / "emails.csv", dtype=str),
+        ),
         history_exhibits(pd.read_csv(src / "web_history.csv", dtype=str)),
         download_exhibits(pd.read_csv(src / "web_downloads.csv", dtype=str)),
     )

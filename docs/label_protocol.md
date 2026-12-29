@@ -1,4 +1,4 @@
-﻿# PRISM Label Protocol, version 1.2
+﻿# PRISM Label Protocol, version 1.3
 
 Status: written 1 Dec 2026, before any exhibit was labelled. The rules below are applied by `src/labels/make_labels.py`. Any change after labelling starts goes in the change log with a reason. Sections 1 to 8 are kept as first written. Where the change log differs from them, the change log applies.
 
@@ -87,5 +87,9 @@ The M57 keys describe themselves as basic rather than comprehensive coverage, so
 | 1.1 | 2026-12-27 | `group_id` also joins duplicate records of one search, one email thread, one tool site and the resignation letter files. Labels are written to `data/labels/cfreds_labels.csv` | Related records must share a fold |
 | 1.1 | 2026-12-27 | The validation sample is up to 100 items, graded by two annotators | Matches the current evaluation plan |
 | 1.2 | 2026-12-27 | The tool part of R4 matches the host and path of an address and ignores its parameters. 8 rows move from grade 1 to grade 0, giving 75 grade 1 and 2,957 grade 0 | Advertising requests (7 doubleclick, 1 adsafeprotected) name the page they are shown on in their parameters. They matched "eraser" without being a visit to the tool |
+| 1.3 | 2026-12-29 | Two carved copies of `[secret_project]_progress_#3.doc` (`cf_56044f98c77e` on RM#2 and `cf_a04718063d49` on RM#3) move from grade 0 to grade 2 under R2 | Both score ssdeep 100 against the seed and their text was checked by hand. The checks are listed in `data/labels/r2_confirmed.csv` |
+| 1.3 | 2026-12-29 | Labels follow only what the answer key states explicitly. A proposed rule for web pages visited after suspicious searches (Q15) was rejected, so those pages stay at grade 0 presumed | The key lists the pages without classifying them |
+| 1.3 | 2026-12-29 | Presumed grade 0 items make up about a third of the annotator sample of up to 100 items. They are spread across PC files, removable media, emails and web records. Kappa for grade 0 is reported separately | Presumed grade 0 is an assumption and covers most of the exhibits, so it needs its own check |
+| 1.3 | 2026-12-29 | The deleted email "It's me" (`cf_637c420ecb75`), recovered from the Outlook OST, is added at grade 1 under R4 with `key_ref` Q21, Q45, Q52. The totals are now 68 grade 2, 76 grade 1 and 2,955 grade 0 | Autopsy did not export it. The suspect sent it to the conspirator, and the key lists it in all three answers |
 
-All changes above were made before the labels were frozen and before any model was trained on them.
+The changes up to version 1.2 and the R2 result were made before the labels were first frozen on 2026-12-29. The recovered email was added after that freeze, following the OST extraction, and the labels were frozen again. No model had been trained at any of these points.

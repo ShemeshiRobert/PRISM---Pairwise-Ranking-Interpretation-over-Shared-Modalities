@@ -1,6 +1,6 @@
 # PRISM benchmark plan
 
-Version 1.0, 2026-12-25. Status: agreed scope for the PoC and dissertation evaluation.
+Version 1.1, 2026-12-29. Status: agreed scope for the PoC and dissertation evaluation.
 
 This document fixes what each research question is compared against, how it is measured and how results are reported. It is written before any real-data results exist. Changes after that point go in the change log at the bottom with a reason.
 
@@ -117,9 +117,12 @@ The current synthetic oracle favours zero-fill because its scoring function trea
 ## 5. Statistics and reporting
 
 1. CFReDS results are reported as mean and standard deviation over 25 fold scores, with a 95% bootstrap confidence interval.
-2. PRISM against each baseline uses a Wilcoxon signed-rank test on paired fold scores. Five folds alone cannot reach p below 0.05 with this test, which is why the folds are repeated. Repeated folds are not fully independent, and this is stated as a limitation.
-3. M57 results are single runs per storyline, reported as point values with a bootstrap confidence interval over items. No significance test is run on M57.
-4. All results are written to `results/evaluation/` as JSON, one file per RQ, with the git commit hash and random seeds recorded.
+2. The main paired comparison between PRISM and each baseline is the corrected resampled t-test (Nadeau and Bengio, 2003, Machine Learning journal). Repeated cross-validation rounds share most of their training data, so the 25 fold scores are not independent and a plain Wilcoxon test can overstate significance. The corrected test raises the variance estimate to allow for this overlap.
+3. A Wilcoxon signed-rank test on the same paired fold scores is kept as a secondary check. Five folds alone cannot reach p below 0.05 with this test, which is why the folds are repeated. Its result is reported with the dependence between folds stated as a limitation.
+4. M57 results are single runs per storyline, reported as point values with a bootstrap confidence interval over items. No significance test is run on M57.
+5. All results are written to `results/evaluation/` as JSON, one file per RQ, with the git commit hash and random seeds recorded.
+
+The Nadeau and Bengio citation must be verified against the original paper before it is used in the dissertation. It is older than 2020 and falls under the exception for foundational papers. The test is planned here and not yet implemented.
 
 ## 6. Deferred to future work
 
@@ -135,3 +138,4 @@ These are useful but not needed to answer the three RQs within the timeline.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-25 | First version. Scope agreed after supervisor confirmed ranking as the core with classification as Stage 1 |
+| 1.1 | 2026-12-29 | Section 5: the corrected resampled t-test becomes the main paired comparison and Wilcoxon a secondary check, because repeated folds are not independent. Bootstrap confidence intervals are unchanged. Made before any real-data results exist |

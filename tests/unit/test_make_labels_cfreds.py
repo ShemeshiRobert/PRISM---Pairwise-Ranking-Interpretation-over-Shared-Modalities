@@ -32,6 +32,7 @@ COLUMNS = [
     "referrer",
     "email_from",
     "email_to",
+    "recovered",
     "event_utc",
 ]
 AFTER = "2015-03-24 12:00:00+00:00"
@@ -106,6 +107,20 @@ def test_r4_conspirator_thread_shares_a_group() -> None:
     assert sent.key_ref == "Q21"
     assert sent.group_id == reply.group_id == "email:hello"
     assert other.label_rule == "R5"
+
+
+def test_r4_recovered_email_to_the_conspirator() -> None:
+    [label] = label_all(
+        {
+            "exhibit_type": "email",
+            "name": "It's me",
+            "email_from": "iaman",
+            "email_to": "spy",
+            "recovered": "True",
+            "event_utc": AFTER,
+        }
+    )
+    assert label == Label("x0", 1, "email:it's me", "R4", "Q21, Q45, Q52")
 
 
 def test_r4_key_search_only_from_incident_start() -> None:

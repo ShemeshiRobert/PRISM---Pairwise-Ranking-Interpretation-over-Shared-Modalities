@@ -178,22 +178,108 @@ def test_image_extensions_need_a_type_check() -> None:
     assert out["needs_type_check"].tolist() == [True, False]
 
 
-def test_email_without_body_is_kept_and_flagged() -> None:
-    emails = pd.DataFrame(
+def extracted_email(message_id: str, **overrides: str | None) -> dict[str, str | None]:
+    row = {
+        "message_id": message_id,
+        "folder": "Sent Items",
+        "subject": "Done",
+        "sender": "iaman",
+        "sent_utc": "2015-03-24 21:05:09.679000+00:00",
+        "body_text": "Full text",
+        "recovered": "False",
+        "recipients": None,
+    }
+    return row | overrides
+
+
+def autopsy_emails(*message_ids: str) -> pd.DataFrame:
+    return pd.DataFrame(
         {
-            "Subject": ["Done"],
-            "Path": ["\\Root\\IPM_SUBTREE\\Sent Items"],
-            "E-Mail From": ["iaman"],
-            "E-Mail To": ["spy"],
-            "Thread ID": ["1"],
-            "Message (Plaintext)": [None],
-            "Date Received": ["2015-03-24 17:05:00 EDT"],
-            "Message ID": ["m1"],
+            "Message ID": message_ids,
+            "Path": "\\Root\\IPM_SUBTREE\\Sent Items",
+            "E-Mail From": "iaman <iaman@x.org>",
+            "E-Mail To": "spy",
+            "Thread ID": "1",
+            "Message (Plaintext)": "Full te...",
         }
     )
-    row = email_exhibits(emails).iloc[0]
-    assert row["body_missing"]
-    assert row["email_folder"] == "Sent Items"
+
+
+def recovered_email() -> dict[str, str | None]:
+    return extracted_email(
+        "recovered:Message00019",
+        folder="recovered",
+        sent_utc="2015-03-23 20:38:47+00:00",
+        recovered="True",
+        recipients="spy",
+    )
+
+
+def test_email_text_comes_from_the_full_body() -> None:
+    emails = pd.DataFrame(
+        [extracted_email("m1"), extracted_email("m2", body_text=None)]
+    )
+    out = email_exhibits(emails, autopsy_emails("m1", "m2"))
+    assert out["text"].iloc[0] == "Full text"
+    assert out["body_missing"].tolist() == [False, True]
+
+
+def test_live_email_keeps_autopsy_addresses() -> None:
+    row = email_exhibits(
+        pd.DataFrame([extracted_email("m1")]), autopsy_emails("m1")
+    ).iloc[0]
+    assert (row["email_from"], row["email_to"]) == ("iaman <iaman@x.org>", "spy")
+    assert not row["recovered"]
+
+
+def test_recovered_email_does_not_need_an_autopsy_row() -> None:
+    emails = pd.DataFrame([extracted_email("m1"), recovered_email()])
+    row = email_exhibits(emails, autopsy_emails("m1")).iloc[1]
+    assert (row["email_from"], row["email_to"]) == ("iaman", "spy")
+    assert row["recovered"]
+
+
+def test_email_times_are_whole_seconds() -> None:
+    emails = pd.DataFrame([extracted_email("m1"), recovered_email()])
+    out = email_exhibits(emails, autopsy_emails("m1"))
+    assert out["event_utc"].astype(str).tolist() == [
+        "2015-03-24 21:05:09+00:00",
+        "2015-03-23 20:38:47+00:00",
+    ]
+
+
+def test_email_known_to_autopsy_must_be_extracted() -> None:
+    with pytest.raises(ValueError, match="m2"):
+        email_exhibits(
+            pd.DataFrame([extracted_email("m1")]), autopsy_emails("m1", "m2")
+        )
+
+
+# Real CFReDS message ids. The frozen labels and the folds refer to these exhibit ids.
+@pytest.mark.parametrize(
+    ("message_id", "expected"),
+    [
+        ("2098340", "cf_04fe4127e8bf"),
+        ("2098692", "cf_98201999d876"),
+        ("2100772", "cf_ec556982915a"),
+        ("2101476", "cf_c08ecaa9a7f9"),
+        ("2101700", "cf_ec96175d465c"),
+        ("2101796", "cf_ae41028e73f4"),
+        ("2102468", "cf_e7a4df9bfc29"),
+        ("2103300", "cf_e4a428a6ab83"),
+        ("2103780", "cf_c2652137006d"),
+        ("2104484", "cf_8d2d33ded4f4"),
+        ("2105284", "cf_7fbb626ef7a9"),
+        ("2105860", "cf_e1337ebd7c99"),
+        ("2106724", "cf_14344da002ad"),
+        ("2106820", "cf_b6347b641e15"),
+    ],
+)
+def test_existing_email_ids_are_unchanged(message_id: str, expected: str) -> None:
+    out = email_exhibits(
+        pd.DataFrame([extracted_email(message_id)]), autopsy_emails(message_id)
+    )
+    assert out["exhibit_id"].tolist() == [expected]
 
 
 def test_downloads_without_url_are_dropped() -> None:

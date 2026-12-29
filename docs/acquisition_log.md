@@ -62,8 +62,21 @@ Embedded hashes verified 2026-12-25 with FTK Imager (File, Verify Drive/Image). 
 
 Reason: Autopsy cannot parse the UDF file system on the CD-R, so a raw copy was made for carving with PhotoRec (as the answer key recommends, Q56).
 
+## Extracted files
+
+| File | Taken from | Tool | Size | SHA-1 |
+|---|---|---|---|---|
+| data/extracted/cfreds/iaman.informant@nist.gov.ost | PC image, suspect's Outlook data file | Exported from Autopsy, 2026-12-29 | 16,818,176 bytes | E133182F58E9F1726F2166BF9FCD7D3F71B06AD9 |
+
+Reason: the Autopsy email export lacks most message bodies and the deleted email "It's me". The extraction is described in `docs/data_preparation.md`.
+
 ## Label freeze
 
 | Dataset | File | SHA-1 | Date | Contents |
 |---|---|---|---|---|
 | CFReDS | data/labels/cfreds_labels.csv | 3A37D4CBAE5AAE5F7687406281A37A35DB84D51A | 2026-12-29 | 68 grade 2, 75 grade 1, 2,955 grade 0. Folds: 5 x 5 stratified group k-fold, seeds 42 to 46 |
+| CFReDS (replaces the row above) | data/labels/cfreds_labels.csv | C1F3766EF515786FA1F0961A1CB37CF8B2268D3A | 2026-12-29 | 68 grade 2, 76 grade 1, 2,955 grade 0. Folds made again with the same settings |
+
+Reason for the second freeze: the deleted email "It's me" was recovered from the OST and added at grade 1. The other 3,098 labels did not change, and no model had been trained.
+
+The SHA-1 values are of the file with Windows line endings. A checkout with Unix line endings gives a different value.

@@ -14,6 +14,14 @@ The PC image (E01 to E04) and the three removable media images (RM#1, RM#2, RM#3
 
 The four sources were loaded into one Autopsy 4.23.1 case with the time zone set to America/New_York. The file list was exported with Generate Report (Files, Text), which covers every source in one file. Emails, web history, web downloads, web searches, recent documents, USB devices and extension mismatches were exported as CSV from the results tables. The exports are kept in `data/extracted/cfreds/`, which is excluded from Git because the file report alone is about 59 MB. The manifest uses the file report, emails, web history and web downloads.
 
+### Email text from the Outlook file
+
+Autopsy's email export has no body for 13 of its 14 messages and shortens the other one. The Outlook file `iaman.informant@nist.gov.ost` was therefore exported from Autopsy and read again with `scripts/extract_emails.py`. The script reads live messages with the libpff Python bindings (`libpff-python`). Deleted messages were recovered first with `pffexport -m all` (version 20180714). This was done on Linux, and neither tool may install on Windows. For that reason they are not in `requirements.txt`, and the result, `data/extracted/cfreds/emails_full.csv`, is kept in Git as an exception to the ignore rule.
+
+The file holds 15 emails. Fourteen are the ones Autopsy found, now with their full text except for three Outlook synchronization logs that have none. The other is the deleted "It's me", sent to the conspirator on 2015-03-23 at 20:38:47 UTC with two Google Drive links. The original "Watch out!" could not be recovered, but its text survives as a quote in "RE: Watch out!".
+
+The manifest takes the text, sent time and `recovered` flag from this file. Sender addresses, recipients, paths and thread ids still come from Autopsy's `emails.csv`, because the extraction gives display names only and leaves recipients empty for live messages. Without that join, five emails sent to the conspirator would lose their grade 1 label. Sent times are rounded down to whole seconds.
+
 ## 2. Export problems and how each is handled
 
 ### File times
@@ -59,21 +67,23 @@ The image modality is out of scope. Files with image extensions stay in the mani
 | File | RM#1 | 13 |
 | File | RM#2 | 103 |
 | File | RM#3 | 15 |
-| Email | PC | 14 |
+| Email | PC | 15 |
 | Web search | PC | 55 |
 | Web visit | PC | 1,512 |
 | Web download | PC | 5 |
-| Total | | 3,098 |
+| Total | | 3,099 |
 
-Each exhibit gets an id made from a hash of its identifying fields, so running the script again gives the same ids.
+Each exhibit gets an id made from a hash of its identifying fields, so running the script again gives the same ids. The recovered email has no message id in Autopsy. Its id is built from the folder name pffexport gave it (`recovered:Message00019`), so it stays the same only while that name does.
 
 ## 5. Labels and folds
 
-The rules are defined in `docs/label_protocol.md`. They give 66 exhibits grade 2, 75 grade 1 and 2,957 grade 0. The grade 2 files cover 18 of the 20 unique confidential seed documents. No copies of `final_meeting.pptx` or `pricing_decision.xlsx` were found on the drives. No file matched a `shared_data` seed either, so every grade 0 label is presumed and none is confirmed by hash. The part of R4 for pages opened from a key search gives no labels, because Autopsy's referrer field repeats the page address.
+The rules are defined in `docs/label_protocol.md`. They give 68 exhibits grade 2, 76 grade 1 and 2,955 grade 0. The grade 2 files cover 18 of the 20 unique confidential seed documents. No copies of `final_meeting.pptx` or `pricing_decision.xlsx` were found on the drives. No file matched a `shared_data` seed either, so every grade 0 label is presumed and none is confirmed by hash. The part of R4 for pages opened from a key search gives no labels, because Autopsy's referrer field repeats the page address.
 
-Two carved copies of `progress_#3.doc` carry a seed name but do not match its hash. They stay at grade 0 until the manual check required by rule R2 is done.
+Two carved copies of `progress_#3.doc` carry a seed name but do not match its hash. Both score ssdeep 100 against the seed (measured with ppdeep) and their text was checked by hand, so they are grade 2 under rule R2.
 
-Folds are made with stratified group k-fold, 5 folds repeated 5 times with seeds 42 to 46. Copies of one seed document share a group, and so do duplicate records of one search and the messages of one email thread. Each fold holds 591 or 592 grade 0, 15 grade 1 and 13 or 14 grade 2 exhibits. The script stops with an error if an exhibit is missing from a repeat or a group is split.
+A rule that would label web pages visited after suspicious searches (Q15) was considered and rejected. The answer key lists those pages but does not classify them, and labels follow only what the key states explicitly. The pages stay at grade 0 presumed.
+
+Folds are made with stratified group k-fold, 5 folds repeated 5 times with seeds 42 to 46. Copies of one seed document share a group, and so do duplicate records of one search and the messages of one email thread. Each fold holds 591 grade 0, 15 or 16 grade 1 and 13 to 15 grade 2 exhibits. The script stops with an error if an exhibit is missing from a repeat or a group is split.
 
 ## 6. Carved files and shortcut risk
 
@@ -82,8 +92,8 @@ Carving recovers content without file-system metadata. Of the 1,512 files, 1,439
 | Files | Grade 0 | Grade 1 | Grade 2 | Share at grade 2 |
 |---|---|---|---|---|
 | Not carved | 44 | 2 | 27 | 37.0% |
-| Carved | 1,400 | 0 | 39 | 2.7% |
+| Carved | 1,398 | 0 | 41 | 2.8% |
 
-A file that is not carved is about 14 times more likely to be grade 2. Used alone to separate grade 2 from the other files, `is_carved` gives an AUC of 0.69, below the 0.95 limit set for the shortcut check in `docs/benchmark_plan.md`. Most of the effect comes from where the files were found. The PC holds 1,362 carved files and only 14 of them are grade 2. Within the PC the AUC is 0.49 and within RM#2 it is 0.60, while on RM#1 no file is carved and on RM#3 every file is.
+A file that is not carved is about 13 times more likely to be grade 2. Used alone to separate grade 2 from the other files, `is_carved` gives an AUC of 0.68, below the 0.95 limit set for the shortcut check in `docs/benchmark_plan.md`. Most of the effect comes from where the files were found. The PC holds 1,362 carved files and only 14 of them are grade 2. Within the PC the AUC is 0.49 and within RM#2 it is 0.59, while on RM#1 no file is carved and on RM#3 every file is.
 
-Two other properties separate the grades more strongly. Whether a file was on removable media gives an AUC of 0.87. Having an Office extension also gives 0.87, since 49 of the 61 such files are grade 2. Counting how many of these two hold gives 0.98. A model could reach a high score this way without using the suspect's behaviour. The single-feature check would not catch that, so the ablations should also remove `is_carved`, the device features and the features that exist only for documents, first separately and then together.
+Two other properties separate the grades more strongly. Whether a file was on removable media gives an AUC of 0.87. Having an Office extension also gives 0.87, since 51 of the 61 such files are grade 2. Counting how many of these two hold gives 0.99. A model could reach a high score this way without using the suspect's behaviour. The single-feature check would not catch that, so the ablations should also remove `is_carved`, the device features and the features that exist only for documents, first separately and then together.

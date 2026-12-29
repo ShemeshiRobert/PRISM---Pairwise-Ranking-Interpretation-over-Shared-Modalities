@@ -63,6 +63,7 @@ class Exhibit:
     url: str = ""
     referrer: str = ""
     email_parties: str = ""
+    recovered: bool = False
     event_ny: pd.Timestamp = pd.NaT
 
     @property
@@ -126,7 +127,9 @@ def r3_shared_copy(ex: Exhibit, ref: Reference) -> Label | None:
 def r4_conspirator_email(ex: Exhibit, ref: Reference) -> Label | None:
     if ex.kind != "email" or "spy" not in ex.email_parties.lower():
         return None
-    return Label(ex.exhibit_id, 1, f"email:{thread_subject(ex.name)}", "R4", "Q21")
+    # "It's me" is the one recovered email. The key also lists it in Q45 and Q52.
+    key_ref = "Q21, Q45, Q52" if ex.recovered else "Q21"
+    return Label(ex.exhibit_id, 1, f"email:{thread_subject(ex.name)}", "R4", key_ref)
 
 
 def r4_key_search(ex: Exhibit, ref: Reference) -> Label | None:
@@ -218,6 +221,7 @@ def to_exhibits(manifest: pd.DataFrame) -> list[Exhibit]:
             "url": m["url"],
             "referrer": m["referrer"],
             "email_parties": m["email_from"] + " " + m["email_to"],
+            "recovered": m["recovered"].eq("True"),
             "event_ny": event,
         }
     )
